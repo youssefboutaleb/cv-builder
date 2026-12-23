@@ -67,7 +67,7 @@ color:
   accent: "#183B5B"      # 11.6:1 on white, dark navy
 
 styles:                  # size and spacing in pt
-  name:            {size: 20,   weight: bold,    color: accent, before: 0,  after: 2, line: 1.0}
+  name:            {size: 22,   weight: bold,    color: accent, before: 0,  after: 2, line: 1.0}
   headline:        {size: 12,   weight: bold,    color: text,   before: 0,  after: 4, line: 1.0}
   contact:         {size: 10,   weight: regular, color: muted,  before: 0,  after: 0, line: 1.15}
   section_heading: {size: 13,   weight: bold,    color: accent, before: 3,  after: 1, line: 1.0}
