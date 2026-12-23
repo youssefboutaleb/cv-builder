@@ -26,9 +26,9 @@ gh repo create cv --public --source=. --push
 
 1. Put old CVs in `private/` (never uploaded).
 2. Start `claude` in this folder.
-3. `/fill-facts` completes `master.yaml`.
+3. `/fill-facts` completes `master/base.yaml`.
 4. `/tailor-cv jobs/company-role.md` makes a CV for one job.
 
 Finished files are in `output/<version>/`. Each push to GitHub also builds the drafts; download them from the Actions tab.
 
-Live preview: open `cv.typ` in VS Code with the Tinymist extension.
+To see a change, build the draft again and reload the PDF.

@@ -8,8 +8,9 @@ Typst project that builds my CV in tailored versions from one set of facts.
 
 ## Where things go
 
-- `master.yaml`: every fact. The only place facts are written.
-- `versions/<name>.yaml`: headline, summary and selection for one CV.
+- `master/base.yaml`: every fact, once, with its shared sentence. The only place facts are written.
+- `master/<profile>.yaml`: the facts one type of CV tells, its own wordings and its skills: `data-engineer`, `data-integration`, `data-science`, `backend-python`.
+- `versions/<name>.yaml`: profile, headline, summary and selection for one CV.
 - `jobs/<name>.md`: the job post, with the same `<name>` as its version.
 - `private/`: my old CVs and notes. Ignored by git. Read it, never commit or quote it in a commit.
 - `words.txt`: names and tools the spelling check accepts.
@@ -35,6 +36,6 @@ After any change to facts, a version, the template or the tokens, build the affe
 ## Git
 
 - Work on `main`. One commit per logical change, message in the imperative: `Add Wipro version`.
-- Show me the diff of `master.yaml` before committing it.
-- Push only when I ask. The repository is public: anyone can read what is committed, including `master.yaml`.
+- Show me the diff of `master/` before committing it.
+- Push only when I ask. The repository is public: anyone can read what is committed, including `master/`.
 - Never commit `output/`, `private/` or `examples/` (other people's CVs).

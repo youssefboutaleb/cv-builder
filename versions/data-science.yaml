@@ -1,0 +1,16 @@
+# Base version of the data-science profile.
+profile: data-science
+file_title: Machine-Learning-Engineer
+headline: "Machine Learning Engineer | Python and Azure Data Platforms"
+summary: "Machine learning and data engineer with 3 years of experience in retail, industry and research. Specialised in Python models and the pipelines that feed them. Identified metal alloys with 94.7% accuracy in offline tests."
+skills: [languages, ml, data, cloud]
+experience:
+  tech-lead: [airflow, team, incidents]
+  data-engineer: [pipelines, lakehouse, azure-cost]
+  lecturer: [teaching]
+  olivesoft: [kenzo]
+  regim: [anomalies, paper]
+  oem: [alloys, filter]
+education: [enis]
+projects: [meters]
+certifications: [dp600, dp700, airflow]

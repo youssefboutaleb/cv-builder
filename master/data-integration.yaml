@@ -1,0 +1,36 @@
+# Data integration: Talend and MuleSoft first, supported by Python, SQL and Azure.
+skills:
+  integration: {label: Data Integration, items: [Talend, MuleSoft, REST APIs, Salesforce, n8n]}
+  languages: {label: Languages, items: [Java, SQL, Python, PowerShell]}
+  processing: {label: Processing and Orchestration, items: [Azure Data Factory, Apache Airflow, Microsoft Fabric]}
+  storage: {label: Databases and Warehousing, items: [Azure SQL, SQL Server, Azure Data Lake Storage]}
+  cloud: {label: Cloud and DevOps, items: [Microsoft Azure, Azure Kubernetes Service, Terraform, Azure DevOps, Docker, Datadog]}
+
+experience:
+  tech-lead:
+    team:
+    daily-check:
+    airflow: "Gave the data platform one orchestration tool by introducing Apache Airflow in place of Fabric Data Factory and separate schedules."
+    terraform:
+    incidents:
+  data-engineer:
+    talend:
+    pipelines: "Connected **50+ sources** through 20+ production pipelines in Azure Data Factory and Microsoft Fabric, loading approximately 400,000 rows per day."
+    monitoring:
+    azure-cost:
+    aks:
+    drive:
+    registration:
+    live-services:
+  lecturer:
+    teaching:
+  olivesoft:
+    kenzo: "Connected Salesforce Service Cloud to a customer survey platform with MuleSoft, supporting surveys that reached a **42% response rate** in the first month."
+    queues:
+  regim:
+    anomalies:
+  oem:
+    filter:
+
+projects: {}
+certifications: [talend, mulesoft, dp700, dp300, airflow, datadog, datadog-apm, datadog-logs]

@@ -1,0 +1,206 @@
+# The truth: every fact once. The profile files next to this one decide which ones a CV tells.
+#   fact:    what happened, in plain words. Never printed.
+#   say:     the sentence most CVs use. A profile writes its own only when the wording must differ.
+#   [MISSING: ...]  a fact still needed
+#   confirm: "..."  a fact to check; delete the line once it is confirmed
+
+person:
+  name: Youssef Boutaleb
+  location: Currently in Lisbon, Portugal
+  years: "3"    # digits only; every summary must say the same
+  phone: "+216 53 035 448"
+  email: youssefboutaleb.info@gmail.com
+  links:
+    - linkedin.com/in/youssef-boutaleb
+
+# Newest first. The order here is the order on the CV.
+experience:
+  - id: tech-lead
+    title: Data Tech Lead
+    meta: "JACQUEMUS, Paris, France | Mar 2026 – Present"
+    facts:
+      team:
+        fact: "Leads 3 data engineers: assigns the work, reviews it and answers for delivery. Settles architecture with the Head of Data and business teams."
+        say: "Lead 3 data engineers, assigning and reviewing their work and settling architecture choices with the Head of Data and business teams."
+      airflow:
+        fact: "Introduced Apache Airflow, first for micro-batch jobs. It now orchestrates the whole data platform. It replaced Fabric Data Factory and separate schedules."
+        say: "Introduced Apache Airflow for micro-batch jobs, then made it the orchestration tool of **the whole data platform**, replacing Fabric Data Factory."
+      incidents:
+        fact: "Fewer incidents since Mar 2026, measured: [MISSING: incidents before and after]. Introduced automatic checks and recovery runbooks as team standards."
+        say: "Reduced pipeline incidents [MISSING: incidents before and after] by making automatic checks and recovery runbooks team standards."
+      terraform:
+        fact: "Writes Azure resources as Terraform code, deployed by Azure DevOps pipelines."
+        say: "Manage Azure resources as Terraform code, deployed through Azure DevOps pipelines."
+      daily-check:
+        fact: "Automated a daily check of pipeline runs and data quality with n8n."
+        say: "Automated a daily check of pipeline runs and data quality with n8n."
+      delivery:
+        fact: "Discusses needs with stakeholders and business teams, builds new pipelines and updates existing ones."
+        say: "Turn requests from business teams into new data pipelines, and update existing ones as needs change."
+
+  - id: data-engineer
+    title: Data Engineer
+    meta: "JACQUEMUS, Paris, France | Aug 2024 – Mar 2026"
+    facts:
+      pipelines:
+        fact: "Built and maintained 20+ production pipelines in Azure Data Factory and Microsoft Fabric, from 50+ sources, approximately 400,000 rows per day. Talend jobs are not counted."
+        say: "Built and maintained **20+ production pipelines**, loading approximately 400,000 rows per day from 50+ sources."
+      lakehouse:
+        fact: "Wrote Python (PySpark) notebooks in Microsoft Fabric that clean and combine data through bronze, silver and gold Delta Lake layers."
+        say: "Cleaned and combined source data in Python (PySpark) notebooks, through bronze, silver and gold Delta Lake layers."
+      streaming:
+        fact: "Spark Structured Streaming on files landing in Azure Data Lake Storage Gen2 (Parquet, CSV and others). Not Kafka."
+        say: "Processed new files as they land in Azure Data Lake Storage, using Spark Structured Streaming on Parquet and CSV."
+      star-schema:
+        fact: "Designed the Kimball star schema (data modelling) for order and inventory data that feeds Power BI."
+        say: "Designed the star schema for order and inventory data that Power BI reports are built on (Kimball data modelling)."
+      sql:
+        fact: "Wrote SQL on Azure SQL and SQL Server that prepares data for reports."
+        say: "Prepared data for business reports with SQL on Azure SQL and SQL Server."
+      monitoring:
+        fact: "Put 150+ production jobs under Datadog alerts, so silent job and API failures surface before business hours."
+        say: "Put 150+ production jobs under Datadog alerts, so silent job and API failures surface before business hours."
+      azure-cost:
+        fact: "Saved approximately €1,400 a month on Azure, seen on the bill: automatic shutdowns with PowerShell, resized compute, redesigned Spark pools. Own work."
+        say: "Reduced monthly Azure costs by **approximately €1,400** by shutting down idle environments, resizing compute and redesigning Spark pools."
+      talend:
+        fact: "Built Talend and Java pipelines for order, planning and data platform data."
+        say: "Integrated order and planning data for business teams by building Talend and Java pipelines."
+      aks:
+        fact: "Restored a blocked Talend deployment on Azure Kubernetes Service by correcting its shared storage configuration."
+        say: "Restored a blocked Talend deployment on Azure Kubernetes Service by correcting its shared storage configuration."
+        confirm: "Was this only the development environment, as your October CV says, and what did it unblock?"
+      drive:
+        fact: "Automated file delivery from Talend to Google Drive, removing a storage quota limit by changing the sign-in method."
+        say: "Automated file delivery from Talend to Google Drive, removing a storage quota limit by changing the sign-in method."
+        confirm: "Who uses these Google Drive files, and how often?"
+      registration:
+        fact: "Replaced a basic form with a registration system for sample sale events, in Power Apps and Power Automate."
+        say: "Replaced a basic form with a full registration system for sample sale events, built in Power Apps and Power Automate."
+        confirm: "How many people registered, or how much manual work was removed?"
+      live-services:
+        fact: "Connected live Java (Quarkus) REST services behind Azure Application Gateway for order and inventory events."
+        say: "Connected live order and inventory services in Java (Quarkus) through Azure Application Gateway."
+        confirm: "Did you write these Quarkus services yourself, or connect services built by others?"
+
+  - id: lecturer
+    title: University Lecturer
+    meta: "IHEC Sfax, Sfax, Tunisia | Sep 2024 – Jun 2025"
+    facts:
+      teaching:
+        fact: "Taught Data Engineering 1, Data Engineering 2 and Machine Learning to Master's students, 12 to 16 per course."
+        say: "Taught Data Engineering 1 and 2 and Machine Learning to 12 to 16 Master's students per course."
+
+  - id: olivesoft
+    title: Data Engineer (Intern)
+    meta: "OliveSoft (client: Kenzo, LVMH), Sfax, Tunisia | Feb 2024 – Jul 2024"
+    facts:
+      kenzo:
+        fact: "Connected Salesforce Service Cloud to the Diduenjoy survey platform with MuleSoft. Surveys reached a 42% response rate in the first month."
+        say: "Connected Salesforce customer service data to a survey platform, supporting surveys that reached a **42% response rate** in the first month."
+      queues:
+        fact: "Failed messages were retried in 5 stages and kept in MuleSoft queues (Anypoint MQ) when the survey platform was down."
+        say: "Protected customer survey messages during outages with MuleSoft queues and a 5-stage retry policy."
+        confirm: "Was zero data loss measured, or is the integration designed to lose nothing?"
+
+  - id: regim
+    title: Machine Learning Engineer (Intern)
+    meta: "REGIM Lab, Sfax, Tunisia | Jun 2023 – Aug 2023"
+    facts:
+      anomalies:
+        fact: "Built scikit-learn models in Python that detect anomalies in approximately 5.2M smart-meter readings from 300 households, prepared with pandas and NumPy."
+        say: "Built machine learning models that detect anomalies in approximately 5.2M smart-meter readings from 300 households."
+      paper:
+        fact: "Co-authored the peer-reviewed paper: Computers & Industrial Engineering, Elsevier, 2025, DOI 10.1016/j.cie.2025.111040."
+        say: "Co-authored the resulting peer-reviewed paper in Computers & Industrial Engineering (Elsevier, 2025)."
+
+  - id: oem
+    title: Machine Learning and Signal Processing Engineer
+    meta: "OEM Engineering S.A.R.L, Sfax, Tunisia | Jun 2022 – May 2023"
+    facts:
+      alloys:
+        fact: "Identified metal alloys with 94.7% accuracy with XGBoost and Random Forest models on approximately 10,000 samples. Offline test, not production."
+        say: "Identified metal alloys with 94.7% accuracy in offline tests of XGBoost and Random Forest models on approximately 10,000 samples."
+      filter:
+        fact: "Made infrared signal preprocessing 100 times faster by replacing a C# filter with one in C++. It ran at approximately 2,000 images per second on the sorting line."
+        say: "Made infrared signal preprocessing **100 times faster** by replacing a C# filter with one written in C++."
+
+projects:
+  - id: kanboard
+    title: Kanboard Plugins
+    meta: "Diagrams and file previews for an open source project management tool | 2026"
+    facts:
+      accepted:
+        fact: "2 plugins in PHP and JavaScript accepted into the official Kanboard plugin directory, one covered by 770 automated tests."
+        say: "Had 2 plugins in PHP and JavaScript accepted into the official Kanboard plugin directory, one covered by 770 automated tests."
+  - id: meters
+    title: Meter Reading from Photos
+    meta: "Image recognition model served through a web API | 2023"
+    facts:
+      yolo:
+        fact: "Trained a YOLOv8 model that reads the digits on photos of utility meters, served by a FastAPI service in Docker."
+        say: "Trained a YOLOv8 model that reads the digits on photos of utility meters, served by a FastAPI service in Docker."
+        confirm: "Is the meter reading project your own work, and is the code still online?"
+
+education:
+  - id: enis
+    title: "Engineer's Degree (Master's level), Computer Science"
+    meta: "National Engineering School of Sfax (ENIS), Sfax, Tunisia | 2024"
+
+certifications:
+  dp700: "Microsoft Certified: Fabric Data Engineer Associate (DP-700), Microsoft | 2025"
+  dp600: "Microsoft Certified: Fabric Analytics Engineer Associate (DP-600), Microsoft | 2026"
+  dp300: "Microsoft Certified: Azure Database Administrator Associate (DP-300), Microsoft | 2025"
+  airflow: "Apache Airflow 3 Fundamentals, Astronomer | 2025"
+  airflow-dag: "Airflow DAG Authoring, Astronomer | 2025"
+  talend: "Talend Data Integration Certified Developer, Talend | 2024"
+  mulesoft: "MuleSoft Certified Developer Level 1, MuleSoft | 2024"
+  datadog: "Datadog Fundamentals, Datadog | 2025"
+  datadog-apm: "APM and Distributed Tracing, Datadog | 2025"
+  datadog-logs: "Log Management, Datadog | 2025"
+
+languages: ["English: C1", "French: C1", "Arabic: Native"]
+
+# Every tool a CV may name, and where it was really used. Not here = not on any CV.
+#   only: [profile]  the only CVs that may name it. An empty list means none.
+tools:
+  Python: JACQUEMUS, PySpark notebooks; teaching; research
+  SQL: JACQUEMUS, Azure SQL and SQL Server
+  Java: JACQUEMUS, Talend jobs
+  PowerShell: JACQUEMUS, automatic shutdowns
+  C++: OEM Engineering, signal filter
+  PHP: Kanboard plugins
+  JavaScript: Kanboard plugins
+  Microsoft Azure: JACQUEMUS
+  Microsoft Fabric: JACQUEMUS
+  Azure Data Factory: JACQUEMUS
+  Azure Data Lake Storage: JACQUEMUS, streaming source
+  Azure Kubernetes Service: JACQUEMUS, Talend deployment
+  Azure DevOps: JACQUEMUS, Terraform deployment
+  Terraform: JACQUEMUS, Azure resources
+  Docker: JACQUEMUS
+  Apache Spark: JACQUEMUS
+  PySpark: JACQUEMUS, Fabric notebooks
+  Spark Structured Streaming: JACQUEMUS
+  Delta Lake: JACQUEMUS
+  Apache Airflow: JACQUEMUS, orchestrates the data platform
+  Datadog: JACQUEMUS
+  Power BI: JACQUEMUS, reports fed by the star schema
+  Azure SQL: JACQUEMUS
+  SQL Server: JACQUEMUS
+  data modelling: JACQUEMUS, Kimball star schema
+  n8n: JACQUEMUS, daily check
+  Talend: {used: JACQUEMUS, only: [data-integration]}
+  MuleSoft: {used: "OliveSoft, Kenzo integration", only: [data-integration]}
+  Salesforce: OliveSoft and JACQUEMUS, as a source system
+  REST APIs: OliveSoft and JACQUEMUS
+  PostgreSQL: teaching only
+  GitHub Actions: teaching and personal projects only
+  scikit-learn: REGIM Lab, OEM Engineering, teaching
+  XGBoost: OEM Engineering
+  pandas: REGIM Lab, teaching
+  NumPy: REGIM Lab, OEM Engineering, teaching
+  YOLOv8: meter reading project
+  FastAPI: meter reading project
+  Apache Kafka: {used: never, only: []}
+  Scala: {used: never, only: []}

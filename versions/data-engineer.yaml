@@ -1,15 +1,16 @@
-# Base version 1. Copy this file for each application, then adapt it.
+# Base version of the data-engineer profile. Copy this file for each application, then adapt it.
+profile: data-engineer
 file_title: Data-Engineer
-headline: "Data Engineer | Azure and Talend Data Platforms"
-summary: "Data engineer with [MISSING: total years] years of experience in luxury retail and industry. Specialised in data pipelines on Azure, Talend, Airflow and Spark. [MISSING: strongest verified result]."
-skills: [languages, data, cloud, databases]
+headline: "Data Engineer | Azure and Microsoft Fabric"
+summary: "Data engineer with 3 years of experience in luxury retail and industry, now leading 3 engineers. Specialised in Airflow, Spark and Fabric pipelines on Azure. Built 20+ production pipelines loading approximately 400,000 rows per day."
+skills: [languages, data, storage, cloud]
 experience:                       # role: bullets in order, strongest first
-  tech-lead: [lead-result, lead-team]
-  data-engineer: [azure-cost, domains, registration, aks]
+  tech-lead: [airflow, team, terraform, incidents]
+  data-engineer: [pipelines, lakehouse, star-schema, azure-cost]
   lecturer: [teaching]
-  regim: [regim-result]
-  oem-ml: [oem-ml-result]
-  oem-analyst: [oem-analyst-result]
+  olivesoft: [kenzo]
+  regim: [anomalies]
+  oem: [filter]
 education: [enis]
 projects: []
-certifications: [dp700, dp600, dp300, airflow, airflow-dag, talend]
+certifications: [dp700, dp600, dp300, airflow, airflow-dag, datadog]

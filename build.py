@@ -16,7 +16,28 @@ DUTY = ["responsible for", "worked on", "helped with", "involved in", "tasks inc
 PRONOUNS = r"\b(I|my|me|we|our)\b"
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 DATE = rf"(?:{'|'.join(MONTHS)}) \d{{4}}"
+PROFILE_KEYS = {"skills", "experience", "projects", "certifications"}
+NUMBER = r"(?<!\w)\d+(?:[.,]\d+)*"      # not the 8 of n8n
 KEY_SECTIONS = ("Technical Skills", "Professional Experience", "Languages")
+
+
+class Strict(yaml.SafeLoader):
+    """YAML that refuses the same key twice, instead of silently keeping the last one."""
+
+
+def _mapping(loader, node):
+    keys = [k.value for k, _ in node.value]
+    if twice := [k for k in dict.fromkeys(keys) if keys.count(k) > 1]:
+        sys.exit(f"Not built: '{twice[0]}' is written twice in {Path(loader.name).name}, line {node.start_mark.line + 1}")
+    return yaml.SafeLoader.construct_mapping(loader, node, deep=True)
+
+
+Strict.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return yaml.load(f, Strict)
 
 
 def load(version):
@@ -24,21 +45,91 @@ def load(version):
     if not path.exists():
         names = ", ".join(sorted(p.stem for p in path.parent.glob("*.yaml")))
         sys.exit(f"No version '{version}'. Available: {names}")
-    v = yaml.safe_load(path.read_text("utf-8"))
+    v = read(path)
     v["name"] = version
-    m = yaml.safe_load((HERE / v.get("master", "master.yaml")).read_text("utf-8"))
+    base, profile = read(HERE / "master" / "base.yaml"), read(HERE / "master" / f"{v['profile']}.yaml")
+    for file, problems in ((f"master/{v['profile']}.yaml", profile_problems(base, profile, v["profile"])),
+                           (f"versions/{version}.yaml", tool_problems(base, v["profile"], {"headline": v["headline"], "summary": v["summary"]}))):
+        if problems:
+            sys.exit(f"Not built: fix {file} first.\n" + "\n".join(f"  - {x}" for x in problems))
     spec = (HERE / "CV-BUILDER.md").read_text("utf-8")
     t = yaml.safe_load(re.search(r"```yaml\n(.*?)```", spec, re.S).group(1))
-    return v, m, t
+    return v, merge(base, profile), t
+
+
+def fact_of(entry, bullet):
+    """The base fact behind a profile bullet. 'pipelines/short' is a second wording of 'pipelines'."""
+    return entry["facts"].get(bullet.split("/")[0])
+
+
+def short(tool):
+    return re.sub(r"^(Microsoft|Apache) ", "", tool)
+
+
+def tool_problems(base, name, texts):
+    """Tools that the base allows only in other profiles. texts: where it is written -> what is written."""
+    return [f"{where}: '{tool}' is not allowed in {name}" for tool, use in base["tools"].items()
+            if isinstance(use, dict) and name not in use["only"]
+            for where, text in texts.items() if has(short(tool), text)]
+
+
+def profile_problems(base, profile, name):
+    """A profile adds wording. It never adds or changes a fact."""
+    texts = {f"skills, {g}": f"{s['label']}: {', '.join(s['items'])}" for g, s in profile["skills"].items()}
+    texts |= {f"certification {c}": base["certifications"].get(c, "") for c in profile["certifications"]}
+    out = [f"'{k}' belongs in base.yaml, a profile cannot change it" for k in profile if k not in PROFILE_KEYS]
+    for key in ("experience", "projects"):
+        entries = {e["id"]: e for e in base[key]}
+        for i, bullets in (profile[key] or {}).items():
+            if i not in entries:
+                out.append(f"{key}: '{i}' is not in base.yaml")
+                continue
+            for b, text in bullets.items():
+                f = fact_of(entries[i], b)
+                if not f:
+                    out.append(f"{i}: fact '{b}' is not in base.yaml")
+                    continue
+                where = f"{i}, {b}" if text else f"{i}, {b} (say, in base.yaml)"
+                text = text or f.get("say")
+                if not text:
+                    out.append(f"{i}, {b}: write a sentence here, or a 'say' in base.yaml")
+                    continue
+                texts[where] = text
+                known = re.findall(NUMBER, f["fact"])
+                out += [f"{where}: tool '{t}' is not in the fact in base.yaml" for t in base["tools"]
+                        if has(short(t), text) and not has(short(t), f["fact"])]
+                out += [f"{where}: number '{n}' is not in the fact in base.yaml"
+                        for n in dict.fromkeys(re.findall(NUMBER, plain(text))) if n not in known]
+    out += [f"Certification '{c}' is not in base.yaml" for c in profile["certifications"] if c not in base["certifications"]]
+    out += [f"Skill '{i}' is not under tools in base.yaml"
+            for i in dict.fromkeys(i for g in profile["skills"].values() for i in g["items"]) if i not in base["tools"]]
+    return out + tool_problems(base, name, texts)
+
+
+def merge(base, profile):
+    """Everything one profile may print: dates and titles from the base, sentences from the profile."""
+    def entries(key):
+        out = []
+        for e in base[key]:
+            bullets = []
+            for b, text in ((profile[key] or {}).get(e["id"]) or {}).items():
+                f = fact_of(e, b)
+                bullets.append({"id": b, "text": text or f["say"], **({"confirm": f["confirm"]} if "confirm" in f else {})})
+            out.append({**{k: x for k, x in e.items() if k != "facts"}, "bullets": bullets})
+        return out
+
+    return {"person": base["person"], "languages": base["languages"], "education": base["education"],
+            "experience": entries("experience"), "projects": entries("projects"), "skills": profile["skills"],
+            "certifications": {c: base["certifications"][c] for c in profile["certifications"]}}
 
 
 def id_problems(v, m):
-    """Ids used twice in the master file, or chosen by the version but not in the master file."""
+    """Ids used twice in the base, or chosen by the version but not in its profile."""
     out = []
 
     def compare(what, have, chosen):
-        out.extend(f"{what} '{i}' is in the master file twice" for i in dict.fromkeys(have) if have.count(i) > 1)
-        out.extend(f"{what} '{i}' is not in the master file" for i in chosen if i not in have)
+        out.extend(f"{what} '{i}' is in base.yaml twice" for i in dict.fromkeys(have) if have.count(i) > 1)
+        out.extend(f"{what} '{i}' is not in this profile" for i in chosen if i not in have)
 
     compare("Role", [r["id"] for r in m["experience"]], v["experience"])
     for r in m["experience"]:
@@ -81,7 +172,7 @@ def content_problems(v, m):
         if sum(b["text"].count("**") // 2 for b in bs) > 2:
             out.append(f"{name}: more than two bold phrases")
         ready = [b for b in bs if "[MISSING" not in b["text"]]
-        if i < 2 and ready and sum(bool(re.search(r"\d", b["text"])) for b in ready) * 2 < len(ready):
+        if i < 2 and ready and sum(bool(re.search(NUMBER, b["text"])) for b in ready) * 2 < len(ready):
             out.append(f"{name}: fewer than half the bullets have a number")
         for b in bs:
             text = b["text"]
@@ -127,23 +218,22 @@ def keyword_problems(v, m):
 
 
 def proof_problems(v, m):
-    """Numbers of the summary must come from the master file. Skills should be shown in a bullet or certificate."""
+    """Numbers of the summary must come from the profile. Skills should be shown in a bullet or certificate."""
     out, intro = [], plain(f"{v['headline']} {v['summary']}")
     years = re.search(r"(\d+)\+? years of experience", intro)
     if years and years[1] != str(m["person"].get("years")):
-        out.append(f"Summary says {years[1]} years of experience, 'years' in the master file says {m['person'].get('years', 'nothing')}")
+        out.append(f"Summary says {years[1]} years of experience, 'years' in base.yaml says {m['person'].get('years', 'nothing')}")
         intro = intro.replace(years[0], "")
     entries = [*m["experience"], *m["projects"]]
     facts = " ".join([str(m["person"].get("years", "")), *m["certifications"].values()]
                      + [plain(b["text"]) for e in entries for b in e["bullets"]])
-    number = r"\d+(?:[.,]\d+)*"
-    known = set(re.findall(number, facts))
-    out += [f"Summary number '{n}' is not in any bullet of the master file"
-            for n in dict.fromkeys(re.findall(number, intro)) if n not in known]
+    known = set(re.findall(NUMBER, facts))
+    out += [f"Summary number '{n}' is not in any bullet of the profile"
+            for n in dict.fromkeys(re.findall(NUMBER, intro)) if n not in known]
     shown = [b["text"] for _, bs in roles(v, m) for b in bs] + [m["certifications"][c] for c in v["certifications"]]
     shown = plain(" ".join(shown + [b["text"] for e in m["projects"] if e["id"] in v["projects"] for b in e["bullets"]]))
     skills = dict.fromkeys(i for g in v["skills"] for i in m["skills"][g]["items"] if "[MISSING" not in i)
-    bare = [i for i in skills if not has(re.sub(r"^(Microsoft|Apache) ", "", i), shown)]
+    bare = [i for i in skills if not has(short(i), shown)]
     return out, [f"Skills with no bullet or certificate: {', '.join(bare)}. Be ready to prove them, or remove them"] if bare else []
 
 
@@ -369,7 +459,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     name = f"{'-'.join(m['person']['name'].split())}-{v['file_title']}-CV{'' if a.final else '-DRAFT'}"
     pdf = out / f"{name}.pdf"
-    inputs = {"version": a.version, "final": str(a.final).lower()}
+    inputs = {"data": json.dumps({"version": v, "master": m}), "final": str(a.final).lower()}
     typst.compile(str(HERE / "cv.typ"), output=str(pdf), sys_inputs=inputs, font_paths=FONTS)
     pages, layout, more = layout_problems(v, t, pdf, inputs)
     problems += layout

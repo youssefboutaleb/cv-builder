@@ -188,7 +188,7 @@ PAGE 2
 
 ### 5.5 Education
 
-- `Degree, Field` in `job_title`; `Institution, City, Country | MMM YYYY` in `job_meta`.
+- `Degree, Field` in `job_title`; `Institution, City, Country | YYYY` in `job_meta`.
 - Relevant coursework: one line, up to 5 subjects, only if the post asks for that knowledge and experience does not already prove it.
 - Move above Experience only for student or academic applications.
 
@@ -199,7 +199,7 @@ PAGE 2
 
 ### 5.7 Certifications
 
-- One line each: `Exact Certification Name, Issuer | MMM YYYY`.
+- One line each: `Exact Certification Name, Issuer | YYYY`.
 - Completed and valid only. Most relevant first, maximum 6.
 
 ### 5.8 Languages
@@ -286,7 +286,7 @@ PAGE 2
 - No personal pronouns: no I, my, me, we, our.
 - **Tense:** present for ongoing duties in the current role; past for completed results and all earlier roles.
 - **Spelling:** British English. Keep the job post's spelling for exact keywords.
-- **Dates:** `MMM YYYY – MMM YYYY`, en dash with spaces, `Present` for the current role. Months: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec.
+- **Dates:** `MMM YYYY – MMM YYYY`, en dash with spaces, `Present` for the current role. Education and certifications show the year only. Months: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec.
 - **Numbers:** digits always. `€1,400`, `28%`, `6 h`, `45 min`, `3 engineers`.
 - Precision only as measured: `28%`, not `27.43%`.
 - **Acronyms:** expand at first use: `Extract, Transform, Load (ETL)`. Not needed for SQL, API or product names.
@@ -309,9 +309,18 @@ PAGE 2
 6. Reorder and cut. Do not change facts between versions.
 7. List the proven keywords under `keywords:` in the version file, spelled as in the post. The build checks each one. Never list a missing one.
 
-Keep every fact in `master.yaml`, and save one version file per application.
+Keep every fact in `master/base.yaml`, and save one version file per application.
 
-**Base versions:** `data-engineer` first, `data-integration` second. Start each application from the closest one.
+**Profiles:** one per type of job. Start each application from the base version of the closest profile.
+
+| Profile | Shows | Never shows |
+|---|---|---|
+| `data-engineer` | Modern data stack | Talend, MuleSoft or other low-code integration tools |
+| `data-integration` | Talend and MuleSoft, supported by Python, SQL and Azure | |
+| `data-science` | Models first, then the data platform | Talend, MuleSoft |
+| `backend-python` | Services, automation and delivery | Talend, MuleSoft |
+
+Leaving a tool out is allowed. Presenting its work as done with another tool is not.
 
 ---
 
@@ -322,8 +331,9 @@ Keep every fact in `master.yaml`, and save one version file per application.
 | File | Holds | Edit it to |
 |---|---|---|
 | `CV-BUILDER.md` | Rules and design tokens | Change the design (section 3) |
-| `master.yaml` | Every fact about the candidate | Add or correct facts |
-| `versions/*.yaml` | Headline, summary and selection for one CV | Tailor to a job post |
+| `master/base.yaml` | Every fact, once: roles, dates, numbers, certificates, tools and where they were used | Add or correct facts |
+| `master/<profile>.yaml` | The sentences and skills one type of CV may use | Improve wording |
+| `versions/*.yaml` | Profile, headline, summary and selection for one CV | Tailor to a job post |
 | `cv.typ` | Page template | Change the structure |
 | `fonts/` | Charter font files and licence | Never |
 | `words.txt` | Names and tools the spelling check accepts, one per line, exact capitals | Accept a correct word |
@@ -332,7 +342,10 @@ Keep every fact in `master.yaml`, and save one version file per application.
 
 ### Rules
 
-- Facts live only in `master.yaml`. A version selects and orders them; it never adds or changes one.
+- **Base:** facts live only in `master/base.yaml`. `fact:` holds the plain truth and is never printed. `say:` holds the sentence most CVs use.
+- **Profile:** lists the ids of the facts it tells. An id alone uses the shared sentence; an id with text uses that text. Write one only when the wording must differ. `pipelines/short` is a second wording of `pipelines`. A profile never holds a title, date, employer or number that is not in the base.
+- **Version:** selects and orders the sentences of one profile. It never adds a fact.
+- **Tools:** the base says where each one was used. `only:` lists the profiles that may name it; an empty list means none.
 - The template reads the tokens directly from section 3 of this file. Never write a size, colour or spacing value in `cv.typ`.
 - A fact awaiting the candidate's confirmation carries a `confirm:` question. Remove that line once confirmed.
 - **Draft** builds show missing and unconfirmed items in red. **Final** builds refuse to run while any remain.
@@ -349,8 +362,9 @@ Every build runs these. Items under "To fix" block a final build; warnings do no
 | Check | Blocks a final build when |
 |---|---|
 | Facts | Something is `[MISSING: ...]` or has a `confirm:` question |
-| Ids | An id is used twice in `master.yaml`, or a version uses one that is not there |
-| Proof | A number in the summary is not in `master.yaml`, or the years differ from `years` (warning if a skill has no bullet or certificate) |
+| Layers | A profile sets a base value, has a fact, certificate or skill that is not in the base, a sentence names a number or known tool that its fact does not, or a tool appears in a CV that `only:` does not allow |
+| Ids | An id is used twice, or a version uses one that is not in its profile |
+| Proof | A number in the summary is not in the profile, or the years differ from `years` (warning if a skill has no bullet or certificate) |
 | Keywords | A keyword of the post is not proven in a bullet (warning if only the skills lack it) |
 | Spelling | A word is unknown in British English and not in `words.txt` |
 | Wording | A banned word, pronoun or duty phrase appears, or a bullet has no full stop |

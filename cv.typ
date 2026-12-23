@@ -1,17 +1,15 @@
 // CV template. Sizes, colours and spacing come from CV-BUILDER.md, section 3.
-#let version = sys.inputs.at("version", default: "data-engineer")
 #let final = sys.inputs.at("final", default: "false") == "true"
 
 #let T = yaml(bytes(read("CV-BUILDER.md").match(regex("(?s)```yaml\n(.*?)```")).captures.at(0)))
-#let V = yaml("versions/" + version + ".yaml")
-#let M = yaml(V.at("master", default: "master.yaml"))
+#let (version: V, master: M) = json(bytes(sys.inputs.data))    // merged and checked by build.py
 
 #let L = (summary: "Professional Summary", skills: "Technical Skills", experience: "Professional Experience", education: "Education", projects: "Selected Projects", certifications: "Certifications", languages: "Languages")
 
 // ---------- helpers ----------
 #let find(list, id) = {
   let hit = list.find(x => x.id == id)
-  assert(hit != none, message: "'" + id + "' is not in master.yaml")
+  assert(hit != none, message: "'" + id + "' is not in this profile")
   hit
 }
 

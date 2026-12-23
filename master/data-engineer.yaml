@@ -1,0 +1,39 @@
+# Data engineering: modern data stack only. Talend and MuleSoft never appear here.
+# Under experience, each line names a fact of base.yaml:
+#   fact:              uses the shared sentence written there
+#   fact: "..."        uses this wording instead
+#   fact/short: "..."  a second wording of the same fact
+skills:
+  languages: {label: Languages, items: [Python, SQL, PowerShell]}
+  data: {label: Data Engineering, items: [Apache Airflow, Apache Spark, PySpark, Microsoft Fabric, Azure Data Factory, Spark Structured Streaming]}
+  storage: {label: Databases and Warehousing, items: [Delta Lake, Azure SQL, SQL Server, Azure Data Lake Storage, data modelling]}
+  cloud: {label: Cloud and DevOps, items: [Microsoft Azure, Terraform, Azure DevOps, Docker, Datadog]}
+
+experience:
+  tech-lead:
+    airflow:
+    team:
+    terraform:
+    incidents:
+    delivery:
+  data-engineer:
+    pipelines: "Built and maintained **20+ production pipelines** in Azure Data Factory and Microsoft Fabric, loading approximately 400,000 rows per day from 50+ sources."
+    lakehouse:
+    streaming:
+    star-schema:
+    sql:
+    monitoring:
+    azure-cost:
+  lecturer:
+    teaching:
+  olivesoft:
+    kenzo:
+  regim:
+    anomalies:
+    paper:
+  oem:
+    filter:
+    alloys:
+
+projects: {}
+certifications: [dp700, dp600, dp300, airflow, airflow-dag, datadog, datadog-apm, datadog-logs]

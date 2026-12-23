@@ -1,15 +1,16 @@
-# Base version 2. Same facts as data-engineer, different emphasis.
+# Base version of the data-integration profile.
+profile: data-integration
 file_title: Data-Integration-Engineer
 headline: "Data Integration Engineer | Talend and MuleSoft"
-summary: "Data integration engineer with [MISSING: total years] years of experience in luxury retail and industry. Specialised in connecting business systems with Talend, Java and Azure. [MISSING: strongest verified result]."
-skills: [integration, languages, processing, cloud, databases]
+summary: "Data integration engineer with 3 years of experience in luxury retail and industry, now leading 3 engineers. Specialised in connecting business systems with Talend, MuleSoft and Azure. Connected 50+ sources in production."
+skills: [integration, languages, processing, storage, cloud]
 experience:
-  tech-lead: [lead-result, lead-team]
-  data-engineer: [domains, drive, aks, azure-cost]
+  tech-lead: [airflow, team, daily-check, incidents]
+  data-engineer: [talend, pipelines, aks, monitoring]
   lecturer: [teaching]
-  regim: [regim-result]
-  oem-ml: [oem-ml-result]
-  oem-analyst: [oem-analyst-result]
+  olivesoft: [kenzo, queues]
+  regim: [anomalies]
+  oem: [filter]
 education: [enis]
 projects: []
-certifications: [talend, mulesoft, dp700, airflow, dp300, datadog]
+certifications: [talend, mulesoft, dp700, dp300, airflow, datadog]

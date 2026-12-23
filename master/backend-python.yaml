@@ -1,0 +1,33 @@
+# Backend and Python: services, automation and delivery.
+skills:
+  languages: {label: Languages, items: [Python, Java, SQL, PHP, JavaScript]}
+  services: {label: Services and Pipelines, items: [REST APIs, FastAPI, Apache Airflow, PySpark]}
+  storage: {label: Databases, items: [Azure SQL, SQL Server, PostgreSQL]}
+  cloud: {label: Cloud and DevOps, items: [Microsoft Azure, Docker, Terraform, Azure DevOps, Datadog]}
+
+experience:
+  tech-lead:
+    team:
+    airflow:
+    terraform:
+    incidents:
+  data-engineer:
+    live-services:
+    pipelines:
+    monitoring:
+    azure-cost:
+  lecturer:
+    teaching:
+  olivesoft:
+    kenzo:
+  regim:
+    anomalies: "Built machine learning models in Python that detect anomalies in approximately 5.2M smart-meter readings from 300 households."
+  oem:
+    filter:
+
+projects:
+  kanboard:
+    accepted:
+  meters:
+    yolo:
+certifications: [dp300, dp700, airflow, airflow-dag, datadog, datadog-apm]

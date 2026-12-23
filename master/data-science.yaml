@@ -1,0 +1,32 @@
+# Data science and AI: models first, supported by the data platform work.
+skills:
+  languages: {label: Languages, items: [Python, SQL, C++]}
+  ml: {label: Machine Learning, items: [scikit-learn, XGBoost, YOLOv8, pandas, NumPy]}
+  data: {label: Data Engineering, items: [PySpark, Apache Airflow, Microsoft Fabric, Delta Lake, data modelling]}
+  cloud: {label: Cloud and Delivery, items: [Microsoft Azure, Docker, FastAPI, Terraform, Azure DevOps]}
+
+experience:
+  tech-lead:
+    team:
+    airflow:
+    incidents:
+  data-engineer:
+    lakehouse:
+    pipelines:
+    star-schema:
+    azure-cost:
+  lecturer:
+    teaching: "Taught Machine Learning and Data Engineering 1 and 2 to 12 to 16 Master's students per course."
+  olivesoft:
+    kenzo:
+  regim:
+    anomalies: "Detected anomalies in approximately 5.2M smart-meter readings from 300 households with scikit-learn models in Python."
+    paper:
+  oem:
+    alloys: "Identified metal alloys with **94.7% accuracy** in offline tests of XGBoost and Random Forest models on approximately 10,000 samples."
+    filter:
+
+projects:
+  meters:
+    yolo:
+certifications: [dp600, dp700, airflow, airflow-dag, dp300]

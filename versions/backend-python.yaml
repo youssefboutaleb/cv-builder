@@ -1,0 +1,16 @@
+# Base version of the backend-python profile.
+profile: backend-python
+file_title: Python-Developer
+headline: "Python Developer | Data Pipelines and APIs"
+summary: "Python developer with 3 years of experience in data platforms for luxury retail and industry. Specialised in pipelines, automation and cloud delivery on Azure. Built 20+ production pipelines loading approximately 400,000 rows per day."
+skills: [languages, services, storage, cloud]
+experience:
+  tech-lead: [airflow, team, terraform, incidents]
+  data-engineer: [pipelines, live-services, monitoring, azure-cost]
+  lecturer: [teaching]
+  olivesoft: [kenzo]
+  regim: [anomalies]
+  oem: [filter]
+education: [enis]
+projects: [kanboard, meters]
+certifications: [dp300, dp700, airflow, datadog]
