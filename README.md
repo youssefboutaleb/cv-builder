@@ -3,23 +3,23 @@
 ## Set up once (Ubuntu)
 
 ```
-sudo apt install python3-venv poppler-utils fonts-liberation gh
+sudo apt install python3-venv poppler-utils gh
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python3 build.py data-engineer
 ```
 
-Liberation Sans stands in for Arial and has the same letter widths.
+The CV font, Charter, is in `fonts/`, so there is nothing to install.
 
-## Put it on GitHub (private)
+## Put it on GitHub
 
 ```
 git init -b main
 git add .
 git commit -m "Start CV project"
 gh auth login
-gh repo create cv --private --source=. --push
+gh repo create cv --public --source=. --push
 ```
 
 ## Daily use

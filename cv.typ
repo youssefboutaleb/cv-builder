@@ -6,12 +6,7 @@
 #let V = yaml("versions/" + version + ".yaml")
 #let M = yaml(V.at("master", default: "master.yaml"))
 
-#let labels = (
-  en: (summary: "Professional Summary", skills: "Technical Skills", experience: "Professional Experience", education: "Education", projects: "Selected Projects", certifications: "Certifications", languages: "Languages"),
-  fr: (summary: "Profil professionnel", skills: "Compétences techniques", experience: "Expérience professionnelle", education: "Formation", projects: "Projets", certifications: "Certifications", languages: "Langues"),
-  pt: (summary: "Perfil profissional", skills: "Competências técnicas", experience: "Experiência profissional", education: "Formação académica", projects: "Projetos", certifications: "Certificações", languages: "Idiomas"),
-)
-#let L = labels.at(V.language)
+#let L = (summary: "Professional Summary", skills: "Technical Skills", experience: "Professional Experience", education: "Education", projects: "Selected Projects", certifications: "Certifications", languages: "Languages")
 
 // ---------- helpers ----------
 #let find(list, id) = {
@@ -46,7 +41,7 @@
   }
 }
 
-// Arial's natural line is 1.15 em: 0.905 above the baseline, 0.212 below, rest is gap.
+// A line is 1.15 em: 0.905 above the baseline, 0.212 below, rest is gap. Same for any font.
 #let styled(name, body) = {
   let s = T.styles.at(name)
   set text(size: s.size * 1pt, weight: s.weight, fill: rgb(T.color.at(s.color)))
@@ -71,7 +66,13 @@
   ..items.map(b => fact(b, "text")),
 )))
 
-#let section(title, prev) = line("section_heading", prev, heading(level: 1, title), sticky: true)
+#let section(title, prev) = {
+  let r = T.section_rule
+  block(
+    above: gap(prev, "section_heading"), below: 0pt, sticky: true, width: 100%, inset: (bottom: r.gap * 1pt),
+    stroke: (bottom: r.weight * 1pt + rgb(T.color.at(r.color))), styled("section_heading", heading(level: 1, title)),
+  )
+}
 
 #let entry(e, prev, first: false, picked: ()) = {
   let head = {
@@ -101,7 +102,7 @@
   bottom: T.page.margin_cm.bottom * 1cm, left: T.page.margin_cm.left * 1cm,
 ), fill: rgb(T.page.background))
 #set text(
-  font: (T.font.family, T.font.fallback), lang: V.language, region: if V.language == "en" { "GB" },
+  font: (T.font.family, T.font.fallback), lang: "en", region: "GB",
   hyphenate: false, ligatures: false, top-edge: 0.905em, bottom-edge: -0.212em,
 )
 #set par(justify: false)
@@ -111,15 +112,21 @@
 // ---------- header ----------
 #let p = M.person
 #let weblink(u) = if u.starts-with("[") { rich(u) } else { link("https://" + u, u) }
-#line("name", "contact", p.name)
-#line("headline", "name", rich(V.headline))
-#line("contact", "headline", rich((p.location, p.at("relocation", default: none)).filter(x => x != none).join(" | ")))
-#line("contact", "contact", [#rich(p.phone) | #link("mailto:" + p.email, p.email)])
-#line("contact", "contact", p.links.map(weblink).join(" | "))
+#let head(name, prev, body) = line(name, prev, align(if T.header_alignment == "center" { center } else { left }, body))
+#head("name", "contact", p.name)
+#head("headline", "name", rich(V.headline))
+#head("contact", "headline", rich((p.location, p.at("relocation", default: none)).filter(x => x != none).join(" | ")))
+#head("contact", "contact", [#rich(p.phone) | #link("mailto:" + p.email, p.email)])
+#head("contact", "contact", p.links.map(weblink).join(" | "))
 
 // ---------- body, fixed order ----------
 #section(L.summary, "contact")
 #line("body", "section_heading", rich(V.summary))
+#context {
+  let w = (21 - T.page.margin_cm.left - T.page.margin_cm.right) * 1cm
+  let size(x) = measure(block(width: w, styled("body", x))).height
+  if size(rich(V.summary)) > size([A \ A \ A \ A]) - 1pt [#metadata(true) <long-summary>]
+}
 
 #section(L.skills, "body")
 #for (i, g) in V.skills.enumerate() {

@@ -1,0 +1,13 @@
+DP
+Datadog
+ENIS
+IHEC
+JACQUEMUS
+Kubernetes
+MuleSoft
+offs
+OliveSoft
+PostgreSQL
+REGIM
+Sfax
+Talend

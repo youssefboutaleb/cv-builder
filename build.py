@@ -9,13 +9,14 @@ from pathlib import Path
 import typst, yaml
 
 HERE = Path(__file__).resolve().parent
+FONTS = [str(HERE / "fonts")]
 BANNED = ("passionate results-driven dynamic motivated exceptional outstanding expert guru ninja "
           "detail-oriented leverage utilise spearheaded synergy").split() + ["team player", "proven track record"]
 DUTY = ["responsible for", "worked on", "helped with", "involved in", "tasks included"]
 PRONOUNS = r"\b(I|my|me|we|our)\b"
-KEY_SECTIONS = {"en": ("Technical Skills", "Professional Experience", "Languages"),
-                "fr": ("Compétences techniques", "Expérience professionnelle", "Langues"),
-                "pt": ("Competências técnicas", "Experiência profissional", "Idiomas")}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+DATE = rf"(?:{'|'.join(MONTHS)}) \d{{4}}"
+KEY_SECTIONS = ("Technical Skills", "Professional Experience", "Languages")
 
 
 def load(version):
@@ -24,6 +25,7 @@ def load(version):
         names = ", ".join(sorted(p.stem for p in path.parent.glob("*.yaml")))
         sys.exit(f"No version '{version}'. Available: {names}")
     v = yaml.safe_load(path.read_text("utf-8"))
+    v["name"] = version
     m = yaml.safe_load((HERE / v.get("master", "master.yaml")).read_text("utf-8"))
     spec = (HERE / "CV-BUILDER.md").read_text("utf-8")
     t = yaml.safe_load(re.search(r"```yaml\n(.*?)```", spec, re.S).group(1))
@@ -77,8 +79,7 @@ def content_problems(v, m):
     prose = " ".join([v["headline"], v["summary"]] + [b["text"] for _, bs in roles(v, m) for b in bs])
     prose = re.sub(r"\[MISSING:[^\]]*\]", "", prose)
     out += [f"Banned word: {w}" for w in BANNED if re.search(rf"\b{re.escape(w)}\b", prose, re.I)]
-    if v["language"] == "en":
-        out += [f"Pronoun: {x}" for x in sorted(set(re.findall(PRONOUNS, prose)))]
+    out += [f"Pronoun: {x}" for x in sorted(set(re.findall(PRONOUNS, prose)))]
     if not 4 <= len(v["skills"]) <= 6:
         out.append(f"{len(v['skills'])} skill groups, should be 4 to 6")
     if len(v["certifications"]) > 6:
@@ -86,12 +87,97 @@ def content_problems(v, m):
     return out
 
 
+def plain(text):
+    """Text without bold marks and open items."""
+    return re.sub(r"\[MISSING:[^\]]*\]", "", text).replace("**", "")
+
+
+def has(word, text):
+    return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.I) is not None
+
+
+def keyword_problems(v, m):
+    """Each proven keyword of the job post must be shown in a bullet, and should be in the skills."""
+    skills = ", ".join(i for g in v["skills"] for i in m["skills"][g]["items"])
+    bullets = " ".join(plain(b["text"]) for _, bs in roles(v, m) for b in bs)
+    out, warn = [], []
+    for k in v.get("keywords", []):
+        if not has(k, bullets):
+            out.append(f"Keyword '{k}': no bullet proves it. Pick a bullet that does, or remove the keyword")
+        elif not has(k, skills):
+            warn.append(f"Keyword '{k}': in a bullet but not in Technical Skills")
+    if not v.get("keywords") and (HERE / "jobs" / f"{v['name']}.md").exists():
+        warn.append("No keywords listed for this job post")
+    return out, warn
+
+
+def spelling_problems(v, m):
+    """Unknown words in the text this version uses. words.txt holds the accepted names and tools."""
+    try:
+        import phunspell
+    except ImportError:
+        return [], ["Spelling not checked: run pip install -r requirements.txt"]
+    known = {w.strip() for w in (HERE / "words.txt").read_text("utf-8").splitlines() if w.strip()}
+    texts = [v["headline"], v["summary"], *m["languages"], *(m["certifications"][c] for c in v["certifications"])]
+    for g in v["skills"]:
+        texts += [m["skills"][g]["label"], *m["skills"][g]["items"]]
+    for r, bs in roles(v, m):
+        texts += [r["title"], r["meta"], *(b["text"] for b in bs)]
+    for key in ("education", "projects"):
+        for e in (e for e in m[key] if e["id"] in v[key]):
+            texts += [e["title"], e.get("meta", ""), *(b["text"] for b in e.get("bullets", []))]
+    words = dict.fromkeys(re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*", plain(" ".join(texts)).replace("’", "'")))
+    lookup = phunspell.Phunspell("en_GB").lookup
+    bad = [w for w in words if len(w) > 1 and w not in known and not lookup(w)
+           and not all(p in known or lookup(p) for p in w.split("'") if len(p) > 1)]
+    return [f"Spelling: '{w}' (fix it, or add it to words.txt if it is right)" for w in bad], []
+
+
+def format_problems(v, m, t):
+    """Simple format and design rules that a program can verify."""
+    out, p = [], m["person"]
+    if "[MISSING" not in p["phone"] and not re.fullmatch(r"\+\d[\d ]{7,18}", p["phone"]):
+        out.append("Phone: use the country code and digits, like +216 00 000 000")
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.\w+", p["email"]):
+        out.append("Email address is not valid")
+    out += [f"Link '{u}': write it without https:// or www" for u in p["links"] if re.match(r"https?:|www\.", u)]
+    for g in v["skills"]:
+        s = m["skills"][g]
+        if not 3 <= len(s["items"]) <= 6:
+            out.append(f"Skills, {s['label']}: {len(s['items'])} items, should be 3 to 6")
+    ends = []
+    for r, _ in roles(v, m):
+        dates = r["meta"].rsplit(" | ", 1)[-1]
+        if "[MISSING" in dates:
+            continue
+        if not re.fullmatch(rf"{DATE} – (?:{DATE}|Present)", dates):
+            out.append(f"{r['title']}: write dates as 'Mar 2024 – Present', not '{dates}'")
+        else:
+            month, year = (dates.split(" – ")[1].split() + ["9999"])[:2]
+            ends.append((int(year), MONTHS.index(month) if month in MONTHS else 0))
+    if ends != sorted(ends, reverse=True):
+        out.append("Roles are not in order, newest first")
+    seen = [plain(b["text"]).strip().lower() for _, bs in roles(v, m) for b in bs if plain(b["text"]).strip(" .")]
+    if len(seen) != len(set(seen)):
+        out.append("The same bullet appears twice")
+    for name in ("text", "muted", "accent"):
+        ch = [int(t["color"][name][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in ch)
+        ratio = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)
+        if ratio < 7:
+            out.append(f"Colour '{name}' is too light to read easily ({ratio:.1f}:1, minimum 7:1)")
+    return out
+
+
 def layout_problems(v, t, pdf, inputs):
     def query(label):
-        return [x["value"] for x in json.loads(typst.query(str(HERE / "cv.typ"), label, sys_inputs=inputs))]
+        return [x["value"] for x in json.loads(typst.query(str(HERE / "cv.typ"), label, sys_inputs=inputs, font_paths=FONTS))]
 
     end = query("<end>")[0]
     pages, out, warn = end["page"], [], []
+    if shutil.which("pdffonts"):
+        used = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True).stdout.splitlines()[2:]
+        out += [f"Wrong font in the PDF: {f.split()[0]}" for f in used if t["font"]["family"] not in f.split()[0]]
     if pages > t["page"]["max_pages"]:
         out.append(f"{pages} pages, maximum {t['page']['max_pages']}: cut content")
     if pages == 2 and end["y"] < 421:
@@ -99,12 +185,14 @@ def layout_problems(v, t, pdf, inputs):
     if query("<first-role>")[0] > 1:
         out.append("The current role does not fit on page 1")
     out += [f"{b}: longer than two lines" for b in query("<long>")]
+    if query("<long-summary>"):
+        out.append("Summary is longer than three lines")
     if pdf.stat().st_size > 2.5e6:
         out.append("PDF is over 2.5 MB")
     if shutil.which("pdftotext"):
         text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout
         lines = [x.strip() for x in text.replace("\f", "\n").splitlines()]
-        spots = [lines.index(s) if s in lines else -1 for s in KEY_SECTIONS[v["language"]]]
+        spots = [lines.index(s) if s in lines else -1 for s in KEY_SECTIONS]
         if -1 in spots or spots != sorted(spots) or t["bullet_list"]["glyph"] not in text:
             out.append("Text does not extract in the right order")
     else:
@@ -114,6 +202,7 @@ def layout_problems(v, t, pdf, inputs):
 
 def write_docx(v, m, t, path, labels):
     from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.opc.constants import RELATIONSHIP_TYPE as RT
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
@@ -136,10 +225,10 @@ def write_docx(v, m, t, path, labels):
             txt.set(qn("w:val"), t["bullet_list"]["glyph"])
             for f in lvl.iter(qn("w:rFonts")):
                 for a in ("ascii", "hAnsi", "cs"):
-                    f.set(qn("w:" + a), t["font"]["family"])
+                    f.set(qn("w:" + a), t["font"]["docx_family"])
     lang = d.styles["Normal"].element.get_or_add_rPr()
     el = OxmlElement("w:lang")
-    el.set(qn("w:val"), {"en": "en-GB", "fr": "fr-FR", "pt": "pt-PT"}[v["language"]])
+    el.set(qn("w:val"), "en-GB")
     lang.append(el)
 
     def run(p, text, st, bold):
@@ -148,7 +237,7 @@ def write_docx(v, m, t, path, labels):
         r.font.color.rgb = RGBColor.from_string(t["color"][st["color"]][1:])
         fonts = r._r.get_or_add_rPr().get_or_add_rFonts()
         for a in ("ascii", "hAnsi", "cs"):
-            fonts.set(qn("w:" + a), t["font"]["family"])
+            fonts.set(qn("w:" + a), t["font"]["docx_family"])
         return r
 
     def para(style, text, first=False, keep=False, links=None):
@@ -157,6 +246,15 @@ def write_docx(v, m, t, path, labels):
         f = p.paragraph_format
         f.space_before, f.space_after = Pt(0 if first else st["before"]), Pt(st["after"])
         f.line_spacing, f.keep_with_next, f.widow_control = st["line"], keep, True
+        if style in ("name", "headline", "contact") and t["header_alignment"] == "center":
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if style == "section_heading":
+            r, bdr, el = t["section_rule"], OxmlElement("w:pBdr"), OxmlElement("w:bottom")
+            for k, x in (("val", "single"), ("sz", round(r["weight"] * 8)), ("space", r["gap"]), ("color", t["color"][r["color"]][1:])):
+                el.set(qn("w:" + k), str(x))
+            bdr.append(el)
+            p._p.get_or_add_pPr().insert_element_before(
+                bdr, "w:shd", "w:tabs", "w:suppressAutoHyphens", "w:spacing", "w:ind", "w:jc", "w:rPr")
         if style == "bullet":
             f.left_indent, f.first_line_indent = Cm(t["bullet_list"]["hanging_cm"]), Cm(-t["bullet_list"]["hanging_cm"])
         for part in re.split("(" + "|".join(map(re.escape, links)) + ")", text) if links else [text]:
@@ -217,7 +315,10 @@ def main():
 
     v, m, t = load(a.version)
     missing, confirm = open_items(v, m)
-    problems = content_problems(v, m)
+    keywords, warnings = keyword_problems(v, m)
+    spelling, more = spelling_problems(v, m)
+    problems = content_problems(v, m) + format_problems(v, m, t) + keywords + spelling
+    warnings += more
     for title, items in (("Missing", missing), ("To confirm", confirm)):
         if items:
             print(f"\n{title} ({len(items)})")
@@ -230,9 +331,10 @@ def main():
     name = f"{'-'.join(m['person']['name'].split())}-{v['file_title']}-CV{'' if a.final else '-DRAFT'}"
     pdf = out / f"{name}.pdf"
     inputs = {"version": a.version, "final": str(a.final).lower()}
-    typst.compile(str(HERE / "cv.typ"), output=str(pdf), sys_inputs=inputs)
-    pages, layout, warnings = layout_problems(v, t, pdf, inputs)
+    typst.compile(str(HERE / "cv.typ"), output=str(pdf), sys_inputs=inputs, font_paths=FONTS)
+    pages, layout, more = layout_problems(v, t, pdf, inputs)
     problems += layout
+    warnings += more
     if problems:
         print(f"\nTo fix ({len(problems)})")
         print("\n".join(f"  - {x}" for x in problems))
@@ -246,7 +348,7 @@ def main():
 
     if a.docx:
         src = (HERE / "cv.typ").read_text("utf-8")
-        row = re.search(rf"^  {v['language']}: \((.*)\),$", src, re.M).group(1)
+        row = re.search(r"^#let L = \((.*)\)$", src, re.M).group(1)
         write_docx(v, m, t, pdf.with_suffix(".docx"), dict(re.findall(r'(\w+): "([^"]*)"', row)))
         print(f"Built {pdf.with_suffix('.docx').relative_to(HERE)}")
 

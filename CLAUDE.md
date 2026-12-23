@@ -12,6 +12,7 @@ Typst project that builds my CV in tailored versions from one set of facts.
 - `versions/<name>.yaml`: headline, summary and selection for one CV.
 - `jobs/<name>.md`: the job post, with the same `<name>` as its version.
 - `private/`: my old CVs and notes. Ignored by git. Read it, never commit or quote it in a commit.
+- `words.txt`: names and tools the spelling check accepts.
 - `cv.typ`, `build.py`: template and checks. Change them only when I ask.
 
 ## Facts
@@ -34,5 +35,5 @@ After any change to facts, a version, the template or the tokens, build the affe
 
 - Work on `main`. One commit per logical change, message in the imperative: `Add Wipro version`.
 - Show me the diff of `master.yaml` before committing it.
-- Push only when I ask. The repository must stay private: it holds my contact details.
-- Never commit `output/` or `private/`.
+- Push only when I ask. The repository is public: anyone can read what is committed, including `master.yaml`.
+- Never commit `output/`, `private/` or `examples/` (other people's CVs).

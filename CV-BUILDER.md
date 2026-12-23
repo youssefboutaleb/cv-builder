@@ -50,14 +50,15 @@ Produce an error-free, easy-to-read, truthful CV that gets shortlisted.
 page:
   size: A4               # 210 x 297 mm
   orientation: portrait
-  margin_cm: {top: 2.0, right: 2.0, bottom: 2.0, left: 2.0}
+  margin_cm: {top: 1.0, right: 1.0, bottom: 1.0, left: 1.0}
   columns: 1
   max_pages: 2
   background: "#FFFFFF"
 
 font:
-  family: Arial          # one family for the whole document
-  fallback: Liberation Sans  # same letter widths, for Linux
+  family: XCharter       # Charter, one family for the whole document; files in fonts/
+  fallback: Libertinus Serif  # built into Typst, only if fonts/ is missing
+  docx_family: Cambria   # DOCX only: Word does not have Charter
   weights: [regular, bold]
 
 color:
@@ -69,11 +70,16 @@ styles:                  # size and spacing in pt
   name:            {size: 20,   weight: bold,    color: accent, before: 0,  after: 2, line: 1.0}
   headline:        {size: 12,   weight: bold,    color: text,   before: 0,  after: 4, line: 1.0}
   contact:         {size: 10,   weight: regular, color: muted,  before: 0,  after: 0, line: 1.15}
-  section_heading: {size: 13,   weight: bold,    color: accent, before: 12, after: 4, line: 1.0}
-  job_title:       {size: 11.5, weight: bold,    color: text,   before: 8,  after: 0, line: 1.0}
+  section_heading: {size: 13,   weight: bold,    color: accent, before: 3,  after: 1, line: 1.0}
+  job_title:       {size: 11.5, weight: bold,    color: text,   before: 0,  after: 0, line: 1.0}
   job_meta:        {size: 10.5, weight: regular, color: muted,  before: 1,  after: 3, line: 1.0}
-  body:            {size: 10.5, weight: regular, color: text,   before: 0,  after: 2, line: 1.1}
-  bullet:          {size: 10.5, weight: regular, color: text,   before: 0,  after: 2, line: 1.1}
+  body:            {size: 10.5, weight: regular, color: text,   before: 0,  after: 2, line: 1.04}
+  bullet:          {size: 10.5, weight: regular, color: text,   before: 0,  after: 2, line: 1.04}
+
+section_rule:            # thin line under each section heading
+  weight: 0.5            # pt
+  color: accent
+  gap: 2                 # pt between heading and line
 
 bullet_list:
   glyph: "•"             # U+2022 set in the CV font
@@ -82,20 +88,22 @@ bullet_list:
   levels: 1
 
 alignment: left          # ragged right, never justified
+header_alignment: center # name, headline and contact lines: left or center
 ```
 
 **Usage**
 
-- Accent colour: name and section headings only.
+- Accent colour: name, section headings and the line under them only.
+- Section line: full text width, under section headings only. Never under the name or job titles.
 - First `job_title` after a section heading: `before: 0`.
-- **Black-and-white variant:** set `accent` to `#1A1A1A`. Use it for Amazon, Google, Netflix and similar US tech companies. Change nothing else.
+- One design for every CV. Never change colour, font or spacing for a single company or job.
 - Too long? Cut content. Never reduce font size, margins or spacing.
 
 ---
 
 ## 4. Page topology
 
-One vertical reading path. Everything starts on the left edge.
+One vertical reading path. Everything below the header starts on the left edge; the header follows `header_alignment`.
 
 ```
 PAGE 1
@@ -107,6 +115,7 @@ PAGE 1
 │ linkedin.com/in/... | github.com/...         │  contact
 │                                              │
 │ Professional Summary                         │  section_heading
+│ ──────────────────────────────────────────── │  section_rule, under every section heading
 │ 3 lines                                      │  body
 │                                              │
 │ Technical Skills                             │  section_heading
@@ -286,19 +295,7 @@ PAGE 2
 - Separator: ` | ` everywhere. No other symbols.
 - No repeated facts between sections, except keywords proven in Experience.
 - **Banned words:** passionate, results-driven, dynamic, motivated, exceptional, outstanding, expert, guru, ninja, team player, detail-oriented, proven track record, leverage, utilise, spearheaded, synergy.
-- One language per file, matching the job post.
-
-**Section names by language**
-
-| English | French | Portuguese |
-|---|---|---|
-| Professional Summary | Profil professionnel | Perfil profissional |
-| Technical Skills | Compétences techniques | Competências técnicas |
-| Professional Experience | Expérience professionnelle | Experiência profissional |
-| Education | Formation | Formação académica |
-| Selected Projects | Projets | Projetos |
-| Certifications | Certifications | Certificações |
-| Languages | Langues | Idiomas |
+- Every CV is in English, whatever the language of the job post.
 
 ---
 
@@ -310,6 +307,7 @@ PAGE 2
 4. Describe partly true ones exactly as they are. Leave missing ones out and report them to the candidate.
 5. Align the headline, summary, skills order and top bullets with the post.
 6. Reorder and cut. Do not change facts between versions.
+7. List the proven keywords under `keywords:` in the version file, spelled as in the post. The build checks each one. Never list a missing one.
 
 Keep every fact in `master.yaml`, and save one version file per application.
 
@@ -327,6 +325,8 @@ Keep every fact in `master.yaml`, and save one version file per application.
 | `master.yaml` | Every fact about the candidate | Add or correct facts |
 | `versions/*.yaml` | Headline, summary and selection for one CV | Tailor to a job post |
 | `cv.typ` | Page template | Change the structure |
+| `fonts/` | Charter font files and licence | Never |
+| `words.txt` | Names and tools the spelling check accepts, one per line, exact capitals | Accept a correct word |
 | `build.py` | Build and automatic checks | Rarely |
 
 ### Rules
@@ -340,6 +340,24 @@ Keep every fact in `master.yaml`, and save one version file per application.
 - Turn off hyphenation, ligatures and justification.
 - Keep each job title, its meta line and its first two bullets in one unbreakable block.
 - Set the document language, author and title.
+
+### Automatic checks
+
+Every build runs these. Items under "To fix" block a final build; warnings do not.
+
+| Check | Blocks a final build when |
+|---|---|
+| Facts | Something is `[MISSING: ...]` or has a `confirm:` question |
+| Keywords | A keyword of the post is not proven in a bullet (warning if only the skills lack it) |
+| Spelling | A word is unknown in British English and not in `words.txt` |
+| Wording | A banned word, pronoun or duty phrase appears, or a bullet has no full stop |
+| Length | A bullet is over two lines, the summary over three, or the CV over two pages |
+| Numbers | Fewer than half the bullets of the two latest roles have one |
+| Format | Dates, role order, phone, email, links or skill group sizes break the rules |
+| Design | The font is wrong, a text colour has contrast under 7:1, or the current role leaves page 1 |
+| Text extraction | Sections do not come out of the PDF in order |
+
+They do not judge truth, grammar or relevance. Read the CV before sending it.
 
 ### Output
 
@@ -356,7 +374,7 @@ python3 build.py data-engineer --final    # PDF to send
 python3 build.py data-engineer --final --docx   # PDF and DOCX
 ```
 
-**Do not use:** tables, columns, text boxes, headers, footers, page numbers, images, icons, charts, skill bars, lines, borders, shading, emoji.
+**Do not use:** tables, columns, text boxes, headers, footers, page numbers, images, icons, charts, skill bars, borders, shading, emoji, or any line other than the section line.
 
 ---
 
@@ -397,8 +415,9 @@ Deliver only when every item passes.
 - [ ] No bullet longer than two lines
 
 **Design**
-- [ ] A4, one column, 2 cm margins, one or two pages
-- [ ] Arial (or its fallback) only, at the exact token sizes and colours
+- [ ] A4, one column, 1 cm margins, one or two pages
+- [ ] Charter only (Cambria in the DOCX), at the exact token sizes and colours
+- [ ] Thin line under every section heading and nowhere else
 - [ ] Same spacing between all roles
 - [ ] Page 1 contains the complete current role; page 2 is at least half full
 

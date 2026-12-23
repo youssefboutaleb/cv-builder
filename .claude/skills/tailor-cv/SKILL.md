@@ -10,7 +10,7 @@ Job post: $ARGUMENTS
 2. Extract the exact job title and the 8 to 12 most important requirements.
 3. Show me a table: requirement, status (proven, partly true, missing), evidence from `master.yaml`.
 4. Give an honest verdict: strong fit, possible fit or poor fit, with the reason. If it is poor, stop and ask whether to continue.
-5. Copy the closest base version to `versions/<company>-<role>.yaml`. Change only the headline, summary, skills, bullet selection and order.
+5. Copy the closest base version to `versions/<company>-<role>.yaml`. Change only the headline, summary, skills, bullet selection and order. Add `keywords:` with the exact wording of the requirements marked proven, 5 to 10 of them.
 6. If the post needs a different wording of a bullet, add it to `master.yaml` as a new bullet with the same facts.
-7. Build the draft, fix every reported problem and view the pages.
+7. Build the draft, fix every reported problem and view the pages. Add a word to `words.txt` only after checking its official spelling.
 8. Show me the headline, summary, top bullets and missing requirements. After my approval, build with `--final`. Add `--docx` only if the application asks for it.
