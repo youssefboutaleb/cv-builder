@@ -1,0 +1,8 @@
+Adatum
+Astronomer
+Braga
+Contoso
+Fabrikam
+Litware
+Minho
+Northwind

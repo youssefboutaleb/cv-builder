@@ -7,6 +7,7 @@ person:
   name: Youssef Boutaleb
   location: Sfax, Tunisia
   relocation: Relocating to Lisbon, Portugal
+  years: "[MISSING: total years]"    # digits only; the summary must say the same
   phone: "[MISSING: phone with country code]"
   email: youssefboutaleb.info@gmail.com
   links:

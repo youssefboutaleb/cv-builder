@@ -32,11 +32,26 @@ def load(version):
     return v, m, t
 
 
+def id_problems(v, m):
+    """Ids used twice in the master file, or chosen by the version but not in the master file."""
+    out = []
+
+    def compare(what, have, chosen):
+        out.extend(f"{what} '{i}' is in the master file twice" for i in dict.fromkeys(have) if have.count(i) > 1)
+        out.extend(f"{what} '{i}' is not in the master file" for i in chosen if i not in have)
+
+    compare("Role", [r["id"] for r in m["experience"]], v["experience"])
+    for r in m["experience"]:
+        compare(f"{r['id']}: bullet", [b["id"] for b in r["bullets"]], v["experience"].get(r["id"], []))
+    compare("Education", [e["id"] for e in m["education"]], v["education"])
+    compare("Project", [e["id"] for e in m["projects"]], v["projects"])
+    compare("Skill group", list(m["skills"]), v["skills"])
+    compare("Certification", list(m["certifications"]), v["certifications"])
+    return out
+
+
 def roles(v, m):
     """Selected roles in master order, each with its chosen bullets."""
-    unknown = set(v["experience"]) - {r["id"] for r in m["experience"]}
-    if unknown:
-        sys.exit(f"Roles not in the master file: {', '.join(sorted(unknown))}")
     return [(r, [next(b for b in r["bullets"] if b["id"] == i) for i in v["experience"][r["id"]]])
             for r in m["experience"] if r["id"] in v["experience"]]
 
@@ -109,6 +124,27 @@ def keyword_problems(v, m):
     if not v.get("keywords") and (HERE / "jobs" / f"{v['name']}.md").exists():
         warn.append("No keywords listed for this job post")
     return out, warn
+
+
+def proof_problems(v, m):
+    """Numbers of the summary must come from the master file. Skills should be shown in a bullet or certificate."""
+    out, intro = [], plain(f"{v['headline']} {v['summary']}")
+    years = re.search(r"(\d+)\+? years of experience", intro)
+    if years and years[1] != str(m["person"].get("years")):
+        out.append(f"Summary says {years[1]} years of experience, 'years' in the master file says {m['person'].get('years', 'nothing')}")
+        intro = intro.replace(years[0], "")
+    entries = [*m["experience"], *m["projects"]]
+    facts = " ".join([str(m["person"].get("years", "")), *m["certifications"].values()]
+                     + [plain(b["text"]) for e in entries for b in e["bullets"]])
+    number = r"\d+(?:[.,]\d+)*"
+    known = set(re.findall(number, facts))
+    out += [f"Summary number '{n}' is not in any bullet of the master file"
+            for n in dict.fromkeys(re.findall(number, intro)) if n not in known]
+    shown = [b["text"] for _, bs in roles(v, m) for b in bs] + [m["certifications"][c] for c in v["certifications"]]
+    shown = plain(" ".join(shown + [b["text"] for e in m["projects"] if e["id"] in v["projects"] for b in e["bullets"]]))
+    skills = dict.fromkeys(i for g in v["skills"] for i in m["skills"][g]["items"] if "[MISSING" not in i)
+    bare = [i for i in skills if not has(re.sub(r"^(Microsoft|Apache) ", "", i), shown)]
+    return out, [f"Skills with no bullet or certificate: {', '.join(bare)}. Be ready to prove them, or remove them"] if bare else []
 
 
 def spelling_problems(v, m):
@@ -314,11 +350,14 @@ def main():
     a = args
 
     v, m, t = load(a.version)
+    if ids := id_problems(v, m):
+        sys.exit("Not built: fix these ids first.\n" + "\n".join(f"  - {x}" for x in ids))
     missing, confirm = open_items(v, m)
     keywords, warnings = keyword_problems(v, m)
+    proof, unproven = proof_problems(v, m)
     spelling, more = spelling_problems(v, m)
-    problems = content_problems(v, m) + format_problems(v, m, t) + keywords + spelling
-    warnings += more
+    problems = content_problems(v, m) + format_problems(v, m, t) + keywords + proof + spelling
+    warnings += unproven + more
     for title, items in (("Missing", missing), ("To confirm", confirm)):
         if items:
             print(f"\n{title} ({len(items)})")

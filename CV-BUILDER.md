@@ -328,6 +328,7 @@ Keep every fact in `master.yaml`, and save one version file per application.
 | `fonts/` | Charter font files and licence | Never |
 | `words.txt` | Names and tools the spelling check accepts, one per line, exact capitals | Accept a correct word |
 | `build.py` | Build and automatic checks | Rarely |
+| `tests/` | Tests of the checks, on an invented person | Add a case when a check changes |
 
 ### Rules
 
@@ -348,6 +349,8 @@ Every build runs these. Items under "To fix" block a final build; warnings do no
 | Check | Blocks a final build when |
 |---|---|
 | Facts | Something is `[MISSING: ...]` or has a `confirm:` question |
+| Ids | An id is used twice in `master.yaml`, or a version uses one that is not there |
+| Proof | A number in the summary is not in `master.yaml`, or the years differ from `years` (warning if a skill has no bullet or certificate) |
 | Keywords | A keyword of the post is not proven in a bullet (warning if only the skills lack it) |
 | Spelling | A word is unknown in British English and not in `words.txt` |
 | Wording | A banned word, pronoun or duty phrase appears, or a bullet has no full stop |

@@ -1,0 +1,49 @@
+# Invented person, used only by the tests. Never put real facts here.
+person: {name: Alex Martin, location: "Porto, Portugal", relocation: "Relocating to Lisbon, Portugal", years: 8, phone: "+351 555 010 234", email: alex.martin@example.com, links: [linkedin.com/in/alexmartin, github.com/alexmartin]}
+experience:
+  - id: lead
+    title: Lead Data Engineer
+    meta: "Northwind Retail, Porto, Portugal | Mar 2024 – Present"
+    bullets:
+      - {id: a, text: "Cut daily sales reporting delay from **6 h to 45 min** by rebuilding 12 batch pipelines in Apache Airflow."}
+      - {id: b, text: "Lead 4 data engineers, setting code review standards and agreeing architecture decisions with finance and supply teams."}
+      - {id: c, text: "Reduced failed overnight loads by 60% by adding data quality checks and alerts to every critical pipeline."}
+      - {id: d, text: "Lowered monthly Azure costs by **approximately €900** by scheduling shutdowns of idle test environments."}
+  - id: de
+    title: Data Engineer
+    meta: "Contoso Logistics, Braga, Portugal | Sep 2020 – Feb 2024"
+    bullets:
+      - {id: a, text: "Gave planners one view of stock across 9 warehouses by integrating 3 systems with Talend and PostgreSQL."}
+      - {id: b, text: "Shortened a weekly 5 h manual export to 10 min by automating it in Python."}
+      - {id: c, text: "Moved 40 reports to Microsoft Fabric without interrupting month-end closing for the finance team."}
+  - id: da
+    title: Data Analyst
+    meta: "Fabrikam Services, Braga, Portugal | Jul 2018 – Aug 2020"
+    bullets:
+      - {id: a, text: "Built 15 Power BI dashboards used each week by sales managers to follow orders and returns."}
+      - {id: b, text: "Corrected 2 years of duplicated customer records with SQL, giving marketing one reliable contact list."}
+  - id: te
+    title: University Lecturer
+    meta: "Tailspin College, Braga, Portugal | Sep 2017 – Jun 2018"
+    bullets:
+      - {id: a, text: "Taught databases and Python to 60 second-year students across 2 terms."}
+  - id: ml
+    title: Machine Learning Consultant
+    meta: "Litware Research Lab, Porto, Portugal | Jan 2017 – Aug 2017"
+    bullets:
+      - {id: a, text: "Trained an image model that sorted 5,000 product photos, replacing 3 days of manual work."}
+  - id: an
+    title: Junior Data Analyst
+    meta: "Adatum Engineering, Porto, Portugal | Jun 2015 – Dec 2016"
+    bullets:
+      - {id: a, text: "Analysed machine downtime records in SQL and found the 4 parts behind most stoppages."}
+skills:
+  l: {label: Languages, items: [Python, SQL, Java]}
+  d: {label: Data Engineering, items: [Apache Airflow, Talend, Apache Spark, Microsoft Fabric]}
+  c: {label: Cloud and Infrastructure, items: [Microsoft Azure, Docker, Azure Kubernetes Service]}
+  b: {label: Databases and Warehousing, items: [PostgreSQL, SQL Server, Azure SQL Database]}
+education:
+  - {id: m, title: "Master's Degree, Computer Engineering", meta: "University of Minho, Braga, Portugal | Jul 2018"}
+projects: []
+certifications: {f: "Microsoft Certified: Fabric Data Engineer Associate, Microsoft | May 2025", a: "Apache Airflow 3 Fundamentals, Astronomer | Oct 2025", b: "Microsoft Certified: Azure Database Administrator Associate, Microsoft | Mar 2024", c: "Talend Data Integration Certified Developer, Talend | Nov 2023", d: "Airflow DAG Authoring, Astronomer | Feb 2023"}
+languages: ["Portuguese: Native", "English: C1", "French: B2"]

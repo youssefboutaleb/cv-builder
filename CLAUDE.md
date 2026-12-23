@@ -28,6 +28,7 @@ Typst project that builds my CV in tailored versions from one set of facts.
     python3 build.py <version>                  # draft
     python3 build.py <version> --final          # PDF to send
     python3 build.py <version> --final --docx   # PDF and DOCX
+    python3 -m unittest discover tests          # after any change to build.py, cv.typ or CV-BUILDER.md
 
 After any change to facts, a version, the template or the tokens, build the affected versions, fix what the script reports and look at the PDF pages before saying it is done.
 
