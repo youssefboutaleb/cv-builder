@@ -1,0 +1,16 @@
+# Base version 1. Copy this file for each application, then adapt it.
+language: en                      # en, fr or pt (the text itself must match)
+file_title: Data-Engineer
+headline: "Data Engineer | Azure and Talend Data Platforms"
+summary: "Data engineer with [MISSING: total years] years of experience in luxury retail and industry. Specialised in data pipelines on Azure, Talend, Airflow and Spark. [MISSING: strongest verified result]."
+skills: [languages, data, cloud, databases]
+experience:                       # role: bullets in order, strongest first
+  tech-lead: [lead-result, lead-team]
+  data-engineer: [azure-cost, domains, registration, aks]
+  lecturer: [teaching]
+  regim: [regim-result]
+  oem-ml: [oem-ml-result]
+  oem-analyst: [oem-analyst-result]
+education: [enis]
+projects: []
+certifications: [dp700, dp600, dp300, airflow, airflow-dag, talend]

@@ -1,0 +1,32 @@
+name: Build drafts
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-liberation
+      - run: pip install -r requirements.txt
+      - name: Build every version
+        run: |
+          set -e
+          for f in versions/*.yaml; do
+            echo "== $f"
+            python build.py "$(basename "$f" .yaml)"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cv-drafts
+          path: output/
+          retention-days: 7

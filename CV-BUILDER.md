@@ -1,0 +1,410 @@
+# CV-BUILDER.md
+
+Specification for building the CV. Follow it exactly. Every value is final: do not substitute, average or "improve" it.
+
+---
+
+## 1. Goal
+
+Produce an error-free, easy-to-read, truthful CV that gets shortlisted.
+
+- **Target roles:** data engineering and data lead roles in Portugal and the wider European market.
+- **Reader 1, recruiter:** skims for a few seconds. Must find title, employer, dates and matching skills without effort.
+- **Reader 2, hiring manager:** reads closely. Must find specific, verifiable results.
+- **Reader 3, ATS:** must extract all text in the correct order.
+
+**When rules conflict, the higher one wins:**
+
+1. Truth
+2. Instructions in the application form
+3. Text extraction (ATS)
+4. Readability
+5. Relevance to the job post
+6. Visual design
+
+---
+
+## 2. Hard rules
+
+### Always
+
+- Use only facts supplied by the candidate.
+- Write `[MISSING: what is needed]` when a fact or number is absent, then ask for it.
+- Mark estimates with "approximately".
+- Use the real job title held in each role.
+- Match the job post's wording when it is true of the candidate.
+
+### Never
+
+- Invent or inflate a number, tool, title, date, team size or level of ownership.
+- Export a final file that still contains `[MISSING: ...]`.
+- Claim sole ownership of work that was assigned, directed or shared.
+- Add keywords the candidate cannot discuss in an interview.
+- Hide text or stuff keywords.
+
+---
+
+## 3. Design tokens
+
+```yaml
+page:
+  size: A4               # 210 x 297 mm
+  orientation: portrait
+  margin_cm: {top: 2.0, right: 2.0, bottom: 2.0, left: 2.0}
+  columns: 1
+  max_pages: 2
+  background: "#FFFFFF"
+
+font:
+  family: Arial          # one family for the whole document
+  fallback: Liberation Sans  # same letter widths, for Linux
+  weights: [regular, bold]
+
+color:
+  text: "#1A1A1A"        # 17.4:1 on white
+  muted: "#444444"       # 9.7:1 on white
+  accent: "#183B5B"      # 11.6:1 on white, dark navy
+
+styles:                  # size and spacing in pt
+  name:            {size: 20,   weight: bold,    color: accent, before: 0,  after: 2, line: 1.0}
+  headline:        {size: 12,   weight: bold,    color: text,   before: 0,  after: 4, line: 1.0}
+  contact:         {size: 10,   weight: regular, color: muted,  before: 0,  after: 0, line: 1.15}
+  section_heading: {size: 13,   weight: bold,    color: accent, before: 12, after: 4, line: 1.0}
+  job_title:       {size: 11.5, weight: bold,    color: text,   before: 8,  after: 0, line: 1.0}
+  job_meta:        {size: 10.5, weight: regular, color: muted,  before: 1,  after: 3, line: 1.0}
+  body:            {size: 10.5, weight: regular, color: text,   before: 0,  after: 2, line: 1.1}
+  bullet:          {size: 10.5, weight: regular, color: text,   before: 0,  after: 2, line: 1.1}
+
+bullet_list:
+  glyph: "•"             # U+2022 set in the CV font
+  indent_cm: 0.5
+  hanging_cm: 0.5
+  levels: 1
+
+alignment: left          # ragged right, never justified
+```
+
+**Usage**
+
+- Accent colour: name and section headings only.
+- First `job_title` after a section heading: `before: 0`.
+- **Black-and-white variant:** set `accent` to `#1A1A1A`. Use it for Amazon, Google, Netflix and similar US tech companies. Change nothing else.
+- Too long? Cut content. Never reduce font size, margins or spacing.
+
+---
+
+## 4. Page topology
+
+One vertical reading path. Everything starts on the left edge.
+
+```
+PAGE 1
+┌──────────────────────────────────────────────┐
+│ FULL NAME                                    │  name
+│ Target Title | Specialisation                │  headline
+│ City, Country | Relocating to City, Country  │  contact
+│ +000 000 000 000 | name@email.com            │  contact
+│ linkedin.com/in/... | github.com/...         │  contact
+│                                              │
+│ Professional Summary                         │  section_heading
+│ 3 lines                                      │  body
+│                                              │
+│ Technical Skills                             │  section_heading
+│ Group: item, item, item                      │  body, 4-6 lines
+│                                              │
+│ Professional Experience                      │  section_heading
+│ Job Title                                    │  job_title
+│ Company, City, Country | MMM YYYY – Present  │  job_meta
+│ • Strongest result                           │  bullet
+│ • ...                                        │
+└──────────────────────────────────────────────┘
+PAGE 2
+┌──────────────────────────────────────────────┐
+│ Earlier roles, same block pattern            │
+│ Education                                    │
+│ Selected Projects (optional)                 │
+│ Certifications                               │
+│ Languages                                    │
+└──────────────────────────────────────────────┘
+```
+
+**Order is fixed:** Header → Summary → Skills → Experience → Education → Projects → Certifications → Languages.
+
+**Pagination**
+
+- Page 1 holds the header, summary, skills and the complete current role.
+- Keep each job title, its meta line and its first two bullets together.
+- Page 2 is at least half full. If it is not, cut to one page.
+- Omit an empty section with its heading.
+
+---
+
+## 5. Sections
+
+### 5.1 Header
+
+- Place it in the document body, never in the page header.
+- **Headline:** target job title from the post, then specialisation. Example: `Data Engineer | Azure Data Platform`.
+- Use a title in the headline only if real experience supports it.
+- **Location:** city and country. Add `Relocating to Lisbon, Portugal` only when accurate.
+- One phone number with country code, one professional email.
+- Links are written as visible text without `https://`, and are clickable.
+- GitHub or portfolio only if relevant and maintained.
+- **Leave out:** photo, full address, date of birth, age, gender, marital status, religion, national ID, salary expectations, the words "Curriculum Vitae".
+
+### 5.2 Professional Summary
+
+- Three lines maximum, written as fragments without pronouns.
+- Line 1: who (title, years, domain). Line 2: specialisation. Line 3: strongest verified outcome.
+- Must say more than the headline. No adjectives about personality.
+
+### 5.3 Technical Skills
+
+- 4 to 6 labelled groups, 3 to 6 items each. Bold label, regular items, comma-separated.
+- Order groups and items by importance in the job post.
+- Default groups: `Languages`, `Data Engineering`, `Cloud and Infrastructure`, `Databases and Warehousing`, `Monitoring and DevOps`.
+- Use official product names: `Azure Data Factory`, not `ADF`.
+- No levels, bars, stars, percentages or soft skills.
+
+### 5.4 Professional Experience
+
+- Reverse chronological.
+- Block: job title on line 1. Company, city, country and dates on line 2.
+- Contract role: `Employer (client: Client Name), City, Country | MMM YYYY – MMM YYYY`.
+- Unusual title: keep the real one and add the standard equivalent in brackets: `Data Tech Lead (Lead Data Engineer)`. Only if equivalent.
+- Promotion at the same company: separate block for each title, so progression is visible.
+- Bullets per role: current 4–5, previous 3–4, older 1–2.
+- Name the technologies inside the bullets. No separate "Technologies" line.
+- Gap: one neutral line, only if the candidate wants it shown.
+
+### 5.5 Education
+
+- `Degree, Field` in `job_title`; `Institution, City, Country | MMM YYYY` in `job_meta`.
+- Relevant coursework: one line, up to 5 subjects, only if the post asks for that knowledge and experience does not already prove it.
+- Move above Experience only for student or academic applications.
+
+### 5.6 Selected Projects (optional)
+
+- Include only if it proves a required skill that Experience does not.
+- Maximum 2. Name, one-line purpose, one result bullet, public link if available.
+
+### 5.7 Certifications
+
+- One line each: `Exact Certification Name, Issuer | MMM YYYY`.
+- Completed and valid only. Most relevant first, maximum 6.
+
+### 5.8 Languages
+
+- One line: `English: C1 | French: C1 | Arabic: Native`.
+- Honest CEFR levels: A1, A2, B1, B2, C1, C2 or Native.
+
+---
+
+## 6. Bullets
+
+### Formula
+
+**XYZ:** Achievement (X) + measurable result (Y) + engineering action (Z).
+
+> Reduced monthly Azure infrastructure costs by approximately €1,400 by automating scheduled shutdowns of idle resources.
+
+**No number available:** Action → Scope → Result.
+
+> Built Azure monitoring for [N] pipelines, giving operations staff earlier warning of failed loads.
+
+### Rules
+
+- Start with a strong, plain verb. The first 3 to 5 words carry the achievement.
+- One idea per bullet. Two lines maximum, about 180 characters.
+- Every bullet answers "so what?".
+- State the result in words a non-technical recruiter understands. Put the tool name in the method.
+- Every bullet in the two most recent roles has a result. At least half have a number.
+- **First bullet:** strongest and most relevant to the post.
+- **Last bullet:** second strongest. Never end a role on filler.
+- Never use: `Responsible for`, `Worked on`, `Helped with`, `Involved in`, `Tasks included`.
+
+### Evidence to look for
+
+| Dimension | Show |
+|---|---|
+| Scale | Pipelines, systems, records, users |
+| Cost | Infrastructure savings |
+| Performance | Processing time, data delay |
+| Reliability | Availability, incidents, monitoring, SLA |
+| Architecture | Data models, integration patterns, platform design |
+| Automation | Manual work replaced |
+| Ownership | Problem found, decision made, solution delivered |
+| Leadership | Team size, mentoring, hiring, standards, stakeholders, delivery |
+
+### Leadership and teamwork
+
+- Lead roles must show scope: team size, decisions made, stakeholders, delivery responsibility.
+- Prove teamwork through an action with named groups. Never claim it as a trait.
+- Company values and leadership principles are shown through results, never named.
+
+**Match the verb to the real level of ownership**
+
+| Real involvement | Verb |
+|---|---|
+| Decided and was accountable | Led, Owned, Directed |
+| Designed it | Designed, Architected |
+| Built it | Built, Developed, Automated, Migrated |
+| Organised people around it | Coordinated |
+| Was one of several | Contributed to, Co-developed |
+
+### Rewrite patterns
+
+| Weak | Strong |
+|---|---|
+| Responsible for Azure infrastructure and cloud cost optimization. | Reduced monthly Azure costs by approximately €1,400 by automating shutdowns of idle resources. |
+| Developed pipelines. | Built [N] Python pipelines processing [verified volume] records per day for [business use]. |
+| Managed a team. | Led [N] data engineers, setting code review standards and approving architecture decisions. |
+| Good communication skills. | Coordinated with data and operations teams to deliver [change] without disrupting [service]. |
+
+---
+
+## 7. Emphasis
+
+- **Bold in running text:** the result phrase only, 2 to 6 words, for example `**approximately €1,400**`.
+- Maximum one bold phrase per bullet and two per role.
+- Never bold tool names, verbs or whole bullets.
+- No italics, underline, highlighting, letter-spacing or all-caps text. Links are not underlined.
+
+---
+
+## 8. Language and consistency
+
+- No personal pronouns: no I, my, me, we, our.
+- **Tense:** present for ongoing duties in the current role; past for completed results and all earlier roles.
+- **Spelling:** British English. Keep the job post's spelling for exact keywords.
+- **Dates:** `MMM YYYY – MMM YYYY`, en dash with spaces, `Present` for the current role. Months: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec.
+- **Numbers:** digits always. `€1,400`, `28%`, `6 h`, `45 min`, `3 engineers`.
+- Precision only as measured: `28%`, not `27.43%`.
+- **Acronyms:** expand at first use: `Extract, Transform, Load (ETL)`. Not needed for SQL, API or product names.
+- No internal project names or company jargon without a plain description.
+- All bullets end with a full stop. Headings, titles and meta lines do not.
+- Separator: ` | ` everywhere. No other symbols.
+- No repeated facts between sections, except keywords proven in Experience.
+- **Banned words:** passionate, results-driven, dynamic, motivated, exceptional, outstanding, expert, guru, ninja, team player, detail-oriented, proven track record, leverage, utilise, spearheaded, synergy.
+- One language per file, matching the job post.
+
+**Section names by language**
+
+| English | French | Portuguese |
+|---|---|---|
+| Professional Summary | Profil professionnel | Perfil profissional |
+| Technical Skills | Compétences techniques | Competências técnicas |
+| Professional Experience | Expérience professionnelle | Experiência profissional |
+| Education | Formation | Formação académica |
+| Selected Projects | Projets | Projetos |
+| Certifications | Certifications | Certificações |
+| Languages | Langues | Idiomas |
+
+---
+
+## 9. Tailoring to a job post
+
+1. Extract the exact job title and the 8 to 12 most important requirements from the required and preferred qualifications.
+2. Label each one: **proven**, **partly true** or **missing**.
+3. Use proven keywords in Technical Skills **and** in at least one Experience bullet.
+4. Describe partly true ones exactly as they are. Leave missing ones out and report them to the candidate.
+5. Align the headline, summary, skills order and top bullets with the post.
+6. Reorder and cut. Do not change facts between versions.
+
+Keep every fact in `master.yaml`, and save one version file per application.
+
+**Base versions:** `data-engineer` first, `data-integration` second. Start each application from the closest one.
+
+---
+
+## 10. File construction (Typst)
+
+### Files
+
+| File | Holds | Edit it to |
+|---|---|---|
+| `CV-BUILDER.md` | Rules and design tokens | Change the design (section 3) |
+| `master.yaml` | Every fact about the candidate | Add or correct facts |
+| `versions/*.yaml` | Headline, summary and selection for one CV | Tailor to a job post |
+| `cv.typ` | Page template | Change the structure |
+| `build.py` | Build and automatic checks | Rarely |
+
+### Rules
+
+- Facts live only in `master.yaml`. A version selects and orders them; it never adds or changes one.
+- The template reads the tokens directly from section 3 of this file. Never write a size, colour or spacing value in `cv.typ`.
+- A fact awaiting the candidate's confirmation carries a `confirm:` question. Remove that line once confirmed.
+- **Draft** builds show missing and unconfirmed items in red. **Final** builds refuse to run while any remain.
+- A page 2 that is less than half full gives a warning, not a block.
+- Use real headings and lists, so the PDF is tagged.
+- Turn off hyphenation, ligatures and justification.
+- Keep each job title, its meta line and its first two bullets in one unbreakable block.
+- Set the document language, author and title.
+
+### Output
+
+- **Send:** PDF by default. DOCX only when the form or recruiter asks for it.
+- **DOCX:** generated from the same data and tokens. Never edit it by hand; fix the data and rebuild.
+- **Name:** `Firstname-Lastname-Job-Title-CV.pdf`. **Size:** under 2.5 MB.
+- **Place:** `output/<version>/`.
+
+### Commands
+
+```
+python3 build.py data-engineer            # draft PDF
+python3 build.py data-engineer --final    # PDF to send
+python3 build.py data-engineer --final --docx   # PDF and DOCX
+```
+
+**Do not use:** tables, columns, text boxes, headers, footers, page numbers, images, icons, charts, skill bars, lines, borders, shading, emoji.
+
+---
+
+## 11. Build workflow
+
+1. **Collect:** master facts and the job post.
+2. **Map:** requirements to evidence (section 9).
+3. **Ask:** list every missing fact in one message.
+4. **Write:** Experience first, then Skills, Summary and Headline.
+5. **Cut:** remove anything that does not support the target role.
+6. **Build:** run `build.py`, first as a draft, then with `--final`.
+7. **Verify:** run section 12 on the exported file.
+8. **Deliver:** PDF, DOCX if requested, and a short list of missing requirements.
+
+---
+
+## 12. Acceptance checks
+
+Deliver only when every item passes.
+
+**Truth**
+- [ ] Every number, title, date and tool was supplied by the candidate
+- [ ] No `[MISSING: ...]` or placeholder remains
+- [ ] Verbs match real ownership
+- [ ] Titles and dates match LinkedIn
+
+**Content**
+- [ ] Headline matches the target title truthfully
+- [ ] Proven keywords appear in Skills and in a bullet
+- [ ] Two most recent roles: every bullet has a result, at least half have a number
+- [ ] Strongest bullet is first in every role
+- [ ] No pronouns, banned words or duty phrases
+
+**Scan**
+- [ ] Headings, job titles and first words alone tell the career story
+- [ ] Title, employer and dates are on the left for every role
+- [ ] No more than two bold phrases per role
+- [ ] No bullet longer than two lines
+
+**Design**
+- [ ] A4, one column, 2 cm margins, one or two pages
+- [ ] Arial (or its fallback) only, at the exact token sizes and colours
+- [ ] Same spacing between all roles
+- [ ] Page 1 contains the complete current role; page 2 is at least half full
+
+**File**
+- [ ] Text copied from the PDF into a plain editor keeps the correct order, and bullets appear as `•`
+- [ ] Links open; phone and email are correct
+- [ ] Zero spelling or grammar errors, checked by tool and by a person
+- [ ] File name and size are correct
+- [ ] Fields auto-filled by the application form were reviewed

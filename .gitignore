@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+output/
+# old CVs, certificates and notes: stay on this computer
+private/*
+!private/.gitkeep
+.claude/settings.local.json
+examples/*
+!examples/.gitkeep
